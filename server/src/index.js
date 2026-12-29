@@ -11,7 +11,13 @@ app.get("/api/health", (req, res) => {
 try {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log("Connected to MongoDB");
-  app.listen(process.env.PORT, () => console.log("Server running"));
+  app.listen(process.env.PORT, (error) => {
+    if (error) {
+      console.error("Could not start:", error.message);
+      process.exit(1);
+    }
+    console.log("Server running");
+  });
 } catch (error) {
   console.error("Could not start:", error.message);
   process.exit(1);

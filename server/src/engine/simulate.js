@@ -2,9 +2,15 @@ export function simulate(alerts, policy) {
   const calls = [];
   const groupStarts = new Map(); // the notebook
 
+  for (const alert of alerts) {
+    if (!Number.isFinite(alert.time)) {
+      throw new Error(`Alert ${alert.id} has an invalid time`);
+    }
+  }
+
   const sorted = [...alerts].sort((a, b) => a.time - b.time);
   for (const alert of sorted) {
-    const key = policy.groupBy.map((field) => alert[field]).join("|");
+    const key = JSON.stringify(policy.groupBy.map((field) => alert[field]));
     const startedAt = groupStarts.get(key);
 
     const isNew = startedAt === undefined;

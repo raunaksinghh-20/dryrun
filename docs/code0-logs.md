@@ -34,3 +34,22 @@ The port is already in use: the catch block doesn't handle this. Express 5 passe
 - How I checked it myself: I tried startig the server in a second terminal while one terminal was already running the terminal to check how the system behaves when the port is already in use and the second terminal wrongly showed "Server Running" even when the port was already in use.
 - What I changed: The function passed to `app.listen` ignored startup errors. It now checks for an error first. If there is one, it prints the reason and exits with code 1 "Server running" is only printed when the server has really started.
 - Result: The second server now prints "Could not start: listen EADDRINUSE" and stops. Code0 found the bug, Claude suggested the fix, and I applied it and tested it by running two servers at once.
+
+
+
+## 2. Found edge cases missing from the engine tests
+- What I asked: Which edge cases in simulate.js are not tested? List at most 5, with an example input and expected result.
+- What Code0 suggested:
+  1. A second window after the first one ends
+  2. Grouping by more than one field
+  3. Field values containing "|"
+  4. Alerts with a missing or invalid time
+  5. Alerts with a missing group field, such as no team
+- What I accepted, and why:
+  - 1 and 2: the code already worked, but no test protected it.
+  - 3: a real bug. Two different groups got the same key, so one call was lost.
+  - 4: one bad alert could silently hide later calls. I chose to stop with a clear error instead of skipping it, because a wrong answer is worse than none.
+- What I did not add yet: 5. I still need to decide how to handle a missing team.
+- What Code0 got wrong: it said a missing time gives 1 call. It actually gave 3. I found this out after testing that its answer was only right when the time is NaN. 
+- How I checked it myself: I wrote a test for each accepted case. The tests for 3 and 4 failed before the fix and passed after it.
+- Result: Fixed the group key, added a check for invalid times, and all 11 tests pass.

@@ -106,3 +106,42 @@ test("rejects alerts without a valid time", () => {
     simulate([{ id: "1", time: NaN, team: "Platform" }], policy),
   ).toThrow("invalid time");
 });
+
+test("alerts with no team are grouped by service instead", () => {
+  const alerts = [
+    { id: "1", time: 0, service: "login" },
+    { id: "2", time: 10, service: "login" },
+    { id: "3", time: 20, service: "payments" },
+  ];
+
+  const result = simulate(alerts, { groupBy: ["team"], windowSec: 600 });
+
+  expect(result.calls.map((call) => call.group)).toEqual([
+    ["unknown", "login"],
+    ["unknown", "payments"],
+  ]);
+});
+
+test("alerts with no team or service each make their own call", () => {
+  const alerts = [
+    { id: "1", time: 0 },
+    { id: "2", time: 10, team: "" },
+    { id: "3", time: 20, team: "Platform" },
+    { id: "4", time: 30, team: "Platform" },
+  ];
+
+  const result = simulate(alerts, { groupBy: ["team"], windowSec: 600 });
+
+  expect(result.calls.map((call) => call.group)).toEqual([
+    ["unknown", "unknown"],
+    ["unknown", "unknown"],
+    ["Platform"],
+  ]);
+  expect(result.warnings.length).toBe(1);
+  expect(result.warnings[0]).toContain("2 alert(s)");
+});
+
+test("gives no warnings when the data is complete", () => {
+  const result = simulate(badNight, { groupBy: ["team"], windowSec: 600 });
+  expect(result.warnings).toEqual([]);
+});

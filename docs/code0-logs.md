@@ -49,7 +49,7 @@ The port is already in use: the catch block doesn't handle this. Express 5 passe
   - 1 and 2: the code already worked, but no test protected it.
   - 3: a real bug. Two different groups got the same key, so one call was lost.
   - 4: one bad alert could silently hide later calls. I chose to stop with a clear error instead of skipping it, because a wrong answer is worse than none.
-- What I did not add yet: 5. I still need to decide how to handle a missing team.
+  - 5: alerts with no team are grouped by service. If the service is missing too, each alert makes its own call. The results show a warning either way.
 - What Code0 got wrong: it said a missing time gives 1 call. It actually gave 3. I found this out after testing that its answer was only right when the time is NaN. 
 - How I checked it myself: I wrote a test for each accepted case. The tests for 3 and 4 failed before the fix and passed after it.
-- Result: Fixed the group key, added a check for invalid times, and all 11 tests pass.
+- Result: Fixed the group key, added a check for invalid times, and all 14 tests pass.

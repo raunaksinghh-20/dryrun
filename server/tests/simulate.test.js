@@ -32,3 +32,31 @@ test("rules C: one call per team", () => {
   const result = simulate(badNight, { groupBy: ["team"], windowSec: 600 });
   expect(result.calls.length).toBe(2);
 });
+
+test("an alert exactly at the end of the window makes a new call", () => {
+  const alerts = [
+    { id: "1", time: 0, team: "Platform" },
+    { id: "2", time: 600, team: "Platform" },
+  ];
+
+  const result = simulate(alerts, { groupBy: ["team"], windowSec: 600 });
+
+  expect(result.calls.length).toBe(2);
+});
+
+test("no alerts makes no calls", () => {
+  const result = simulate([], { groupBy: ["team"], windowSec: 600 });
+  expect(result.calls.length).toBe(0);
+});
+
+test("alerts in the wrong order are sorted by time first", () => {
+  const alerts = [
+    { id: "2", time: 240, team: "Platform" },
+    { id: "1", time: 0, team: "Platform" },
+  ];
+
+  const result = simulate(alerts, { groupBy: ["team"], windowSec: 600 });
+
+  expect(result.calls.length).toBe(1);
+  expect(result.calls[0].time).toBe(0);
+});

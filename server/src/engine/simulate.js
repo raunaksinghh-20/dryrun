@@ -2,7 +2,8 @@ export function simulate(alerts, policy) {
   const calls = [];
   const groupStarts = new Map(); // the notebook
 
-  for (const alert of alerts) {
+  const sorted = [...alerts].sort((a, b) => a.time - b.time);
+  for (const alert of sorted) {
     const key = policy.groupBy.map((field) => alert[field]).join("|");
     const startedAt = groupStarts.get(key);
 
